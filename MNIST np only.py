@@ -6,14 +6,14 @@ x,y = fetch_openml('mnist_784', return_X_y=True, as_frame=False)
 y = np.array(y, dtype= int) 
 x = x / 255 # для значений от 0 до 1
 
-# # веса и биасы
-# np.random.seed(42)
-# w1 = np.random.randn(784,128) * np.sqrt(2/784)
-# w2 = np.random.randn(128,64) * np.sqrt(2/128)
-# w3 = np.random.randn(64,10)* np.sqrt(2/64)
-# bias1 = np.zeros(128)
-# bias2 = np.zeros(64)
-# bias3 = np.zeros(10)
+# веса и биасы
+np.random.seed(42)
+w1 = np.random.randn(784,128) * np.sqrt(2/784)
+w2 = np.random.randn(128,64) * np.sqrt(2/128)
+w3 = np.random.randn(64,10)* np.sqrt(2/64)
+bias1 = np.zeros(128)
+bias2 = np.zeros(64)
+bias3 = np.zeros(10)
 
 def relu(rawout):
     rawout = np.maximum(0,rawout)
@@ -51,77 +51,50 @@ def true_num(out3, one_hot):        # правильно ли нейросеть
  
 learning_rate = 0.001 #шаг обучения
 
-# # значения необходимые для обновления весов и биас:
-# velocity_w1 = np.zeros([784,128])
-# velocity_w2 = np.zeros([128,64])
-# velocity_w3 = np.zeros([64,10])
-# velocity_bias1 = np.zeros(128)
-# velocity_bias2 = np.zeros(64)
-# velocity_bias3 = np.zeros(10)
+# значения необходимые для обновления весов и биас:
+velocity_w1 = np.zeros([784,128])
+velocity_w2 = np.zeros([128,64])
+velocity_w3 = np.zeros([64,10])
+velocity_bias1 = np.zeros(128)
+velocity_bias2 = np.zeros(64)
+velocity_bias3 = np.zeros(10)
 
 momentum = 0.9 # #коэффицент памяти для velocity (сколько инерции сохраняется)
 correct = 0
 max_iters = 10 #кол-во эпох обучения
 
-# while max_iters != 0:
-#     max_iters -= 1
-#     correct = 0
-
-#     for i in range(200): #кол-во примеров обучения  
-#         out1, out2, out3, rawout1, rawout2, rawout3 = forward(x[i], w1, bias1, w2, bias2, w3, bias3)
-
-#         #дифференциалы для backward:
-#         d_rawout3 = out3 - one_hot(y[i]) # loss для rawout3
-#         d_rawout2 = (d_rawout3 @ w3.T) * relu_derivative(out2) 
-#         d_rawout1 = (d_rawout2 @ w2.T) * relu_derivative(out1) 
-#         dw1 = x[i].reshape(784,1) @ d_rawout1.reshape(1,128)
-#         dw2 = out1.reshape(128,1) @ d_rawout2.reshape(1,64)
-#         dw3 = out2.reshape(64,1) @ d_rawout3.reshape(1,10)
-
-#         # #накопленная скорость(размер шага) изменения весов и биас:
-#         velocity_w1 = velocity_w1 * momentum - learning_rate * dw1
-#         velocity_w2 = velocity_w2 * momentum - learning_rate * dw2
-#         velocity_w3 = velocity_w3 * momentum - learning_rate * dw3
-#         velocity_bias1 = velocity_bias1 * momentum - learning_rate * d_rawout1
-#         velocity_bias2 = velocity_bias2 * momentum - learning_rate* d_rawout2
-#         velocity_bias3 = velocity_bias3 * momentum - learning_rate* d_rawout3
-
-#         #обновление весов и биас с учетом направления векторов:
-#         w1 = w1 + velocity_w1
-#         w2 = w2 + velocity_w2
-#         w3 = w3 + velocity_w3
-#         bias1 = bias1 + velocity_bias1
-#         bias2 = bias2 + velocity_bias2
-#         bias3 = bias3 + velocity_bias3
-
-#         if true_num(out3, one_hot(y[i])) == True:
-#             correct += 1
-#     print(out3)
-#     print((correct/i)*100) # процент правильных ответов на каждую эпоху
-
-# # сохранение весов и биасов:
-# np.save("w1.npy", w1)
-# np.save("w2.npy", w2)
-# np.save("w3.npy", w3)
-# np.save("bias1.npy", bias1)
-# np.save("bias2.npy", bias2)
-# np.save("bias3.npy", bias3)
-
-w1 = np.load("w1.npy")
-w2 = np.load("w2.npy")
-w3 = np.load("w3.npy")
-bias1 = np.load("bias1.npy")
-bias2 = np.load("bias2.npy")
-bias3 = np.load("bias3.npy")
-
 while max_iters != 0:
     max_iters -= 1
-
     correct = 0
-    for i in range(200,1000): #кол-во примеров обучения  
+
+    for i in range(200): #кол-во примеров обучения  
         out1, out2, out3, rawout1, rawout2, rawout3 = forward(x[i], w1, bias1, w2, bias2, w3, bias3)
+
+        #дифференциалы для backward:
+        d_rawout3 = out3 - one_hot(y[i]) # loss для rawout3
+        d_rawout2 = (d_rawout3 @ w3.T) * relu_derivative(out2) 
+        d_rawout1 = (d_rawout2 @ w2.T) * relu_derivative(out1) 
+        dw1 = x[i].reshape(784,1) @ d_rawout1.reshape(1,128)
+        dw2 = out1.reshape(128,1) @ d_rawout2.reshape(1,64)
+        dw3 = out2.reshape(64,1) @ d_rawout3.reshape(1,10)
+
+        # #накопленная скорость(размер шага) изменения весов и биас:
+        velocity_w1 = velocity_w1 * momentum - learning_rate * dw1
+        velocity_w2 = velocity_w2 * momentum - learning_rate * dw2
+        velocity_w3 = velocity_w3 * momentum - learning_rate * dw3
+        velocity_bias1 = velocity_bias1 * momentum - learning_rate * d_rawout1
+        velocity_bias2 = velocity_bias2 * momentum - learning_rate* d_rawout2
+        velocity_bias3 = velocity_bias3 * momentum - learning_rate* d_rawout3
+
+        #обновление весов и биас с учетом направления векторов:
+        w1 = w1 + velocity_w1
+        w2 = w2 + velocity_w2
+        w3 = w3 + velocity_w3
+        bias1 = bias1 + velocity_bias1
+        bias2 = bias2 + velocity_bias2
+        bias3 = bias3 + velocity_bias3
 
         if true_num(out3, one_hot(y[i])) == True:
             correct += 1
     print(out3)
-    print((correct/(i-200))*100) # процент правильных ответов на каждую эпоху
+    print((correct/i)*100) # процент правильных ответов на каждую эпоху
