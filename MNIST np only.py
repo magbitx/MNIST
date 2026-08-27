@@ -68,7 +68,6 @@ max_iters = 50 #кол-во эпох обучения
 while max_iters != 0:
     max_iters -= 1
     correct = 0
- 
 
     for batch in range(0,x_train.shape[0],batch_size): # 469 батчей
         x_batch = x_train[batch: batch + batch_size]
